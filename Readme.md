@@ -56,6 +56,8 @@ Outside DDEV, export the matching env vars (or write them to `.env.local`) and r
 
 `bin/install` creates the database if needed, applies the schema, registers and activates modules, installs the selected templates, optionally imports demo data and creates an admin user. Running it again is idempotent for the credentials part: only the data steps (demo, admin) recreate state.
 
+From Thelia 3.5, `bin/install` also writes a `THELIA_ENCRYPTION_KEY` to `.env.local` when neither the environment nor the Symfony secrets vault gives one. The shop encrypts with it the secrets it stores: the SMTP password, the API keys of modules, the payment methods customers keep, the two-factor secrets of administrators and the signing secrets of webhooks. Keep it with your other secrets, out of version control and apart from the database backups. A shop that loses it must type its secrets again, its administrators enrol their two-factor authentication again and its customers save their payment methods again. In production, declare it in the server environment or in the vault (`php bin/console secrets:set THELIA_ENCRYPTION_KEY`); `php Thelia thelia:secrets:generate-key` prints a new one. The page *Data protection at rest* of the Thelia documentation explains how to replace it.
+
 ### 4. Open the shop
 
 `bin/install` also builds the theme assets: it runs `importmap:install` and `tailwind:build` for the Flexy front office, and `sass:build` for the default-twig back office. There is no npm step anywhere. To rebuild them later, run the same commands from the application root:
